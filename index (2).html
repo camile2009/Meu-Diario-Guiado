@@ -1,0 +1,49 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu diário guiado</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d8caef;color:#33302c;font:15px/1.6 Lora,Georgia,serif;padding:24px 12px}
+.livro{max-width:980px;margin:auto;display:grid;grid-template-columns:1fr 1fr;background:#fffdf8;border-radius:8px;box-shadow:0 18px 40px #3d2a5c55}
+section{padding:30px 34px;min-width:0}section+section{border-left:1px solid #ddd6c8;box-shadow:inset 14px 0 18px -14px #0002}.esq{background:linear-gradient(90deg,#0000 18px,#eab8b8 18px 19px,#0000 19px)}
+.data{font-size:11px;letter-spacing:.14em;color:#8b857b;text-transform:uppercase}h1{font-weight:400;font-size:32px;margin:2px 0 20px}h1 em,h3{color:#7b5ea7}h3{font-size:14px;font-weight:600;margin:16px 0 4px}
+textarea{width:100%;height:112px;border:0;resize:vertical;font:inherit;color:inherit;line-height:28px;background:repeating-linear-gradient(#0000 0 27px,#e5dfd2 27px 28px);background-attachment:local}
+button{font:inherit;cursor:pointer;background:none;border:1px solid transparent;border-radius:10px;color:inherit}.humor button{font-size:25px;padding:2px 5px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.humor .sel{background:#ece3f9;border-color:#a98fd1}
+.grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.grade button{padding:0;font-size:19px;line-height:1.2}.grade small{display:block;font-size:9px;color:#999}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;text-align:center}.nums div{border:1px solid #e5dfd2;border-radius:8px;padding:8px;font-size:11px}.nums b{display:block;font-size:24px;font-weight:400}
+#temas span{margin-right:12px;display:inline-block}blockquote{margin:16px 0;padding:12px 16px;background:#f1ebfa;border-left:3px solid #9b7fc4}.peq{font-size:12px;color:#777}
+footer{text-align:center;padding:16px}footer a{color:#3d2a5c}
+@media(max-width:720px){.livro{grid-template-columns:minmax(0,1fr)}section{padding:24px 28px}}
+</style></head><body><div class="livro">
+<section class="esq"><div class="data" id="data"></div><h1>Meu diário <em>guiado</em></h1><div id="perg"></div><h3>Como estou hoje</h3><div class="humor" id="humor"></div><p class="peq" id="aviso" role="status">Suas respostas são salvas enquanto você escreve.</p><button id="hoje" hidden>Voltar para hoje</button></section>
+<section><div class="data"><button id="ant" aria-label="Mês anterior">‹</button><span id="mesnome"></span><button id="prox" aria-label="Próximo mês">›</button></div><h1>Como foi o <em>meu mês</em></h1><div class="grade" id="grade"></div><div class="nums" id="nums"></div><h3>Temas que mais apareceram</h3><div id="temas"></div><blockquote id="ref"></blockquote><button id="baixar" class="peq">Baixar cópia das respostas</button></section></div>
+<footer><a href="https://camile2009.github.io/portfolio/">Feito por Sara Camile</a></footer>
+<script>
+const P={
+"energia":"O que te deu energia hoje?|O que drenou sua energia?|Em que momento você se sentiu mais viva?|Quem te fez bem hoje?|Como seu corpo se sentiu ao acordar?|Qual atividade fez o tempo voar?|O que te ajudou a recarregar?|Qual horário rendeu mais?|O que pesou antes mesmo de começar?|Que lugar te trouxe calma?|Que música ou som combinou com seu dia?|Quando você precisou de pausa?|O que te deixou curiosa?|Qual conversa mudou seu ânimo?|Como você cuidou de si?|O que você fez só por prazer?|O que te distraiu mais?|O que te deixou leve?|De que você sentiu falta?|O que quer repetir amanhã para se sentir bem?",
+"vitória":"Qual pequena vitória você quer lembrar?|O que você terminou hoje?|Do que você se orgulha hoje?|Qual medo você encarou, mesmo um pouco?|O que você aprendeu?|Que problema você resolveu?|Onde você foi paciente?|O que estava adiando e começou?|Que elogio você daria a si mesma?|O que foi mais fácil do que antes?|Quem você ajudou?|Qual boa escolha você fez?|Que limite você respeitou?|O que deu certo sem planejar?|Que ideia nova surgiu?|Onde você insistiu?|O que você organizou?|Qual passo te aproximou de um sonho?|Pelo que você é grata hoje?|O que você fez com capricho?",
+"diferente":"O que você faria diferente amanhã?|O que você deixaria de lado?|Onde gastou tempo demais?|O que gostaria de ter dito?|Para o que diria não?|Como começaria o dia de outro jeito?|O que pediria ajuda para fazer?|Que cobrança você pode suavizar?|O que merecia mais atenção?|Qual decisão tomaria com mais calma?|O que prepararia na noite anterior?|Que hábito atrapalhou?|Onde foi dura demais consigo?|O que faria mais cedo?|Que pausa faltou?|O que simplificaria?|Como lidaria com o momento mais difícil?|Que conselho daria à você de hoje cedo?|O que não precisa se repetir?|Qual é um ajuste pequeno para amanhã?"};
+const H=["😞","😕","😐","🙂","😄"],M=[["🥰",5],["🤩",5],["🥳",5],["😄",5],["😊",4],["😌",4],["🙂",4],["🥹",4],["😐",3],["🤔",3],["😴",3],["🥱",3],["😕",2],["😰",2],["🤒",2],["😩",2],["😞",1],["😢",1],["😭",1],["😡",1]],cara=e=>e.m||H[e.h-1],$=i=>document.getElementById(i),iso=d=>d.toLocaleDateString("sv"),AG=new Date(),hj=iso(AG);
+let D={};try{D=JSON.parse(localStorage.getItem("sara-diario"))||{}}catch(e){}
+let dia=hj,mes=new Date(AG.getFullYear(),AG.getMonth(),1);
+function entrada(){if(D[dia])return D[dia];const n=Math.floor(Date.parse(dia)/864e5),c=Object.keys(P);return{q:[0,1].map(i=>P[c[(n+i)%3]].split("|")[n%20]),r:["",""],h:0}}
+function salvar(e){D[dia]=e;try{localStorage.setItem("sara-diario",JSON.stringify(D));$("aviso").textContent="Salvo ♡"}catch(x){$("aviso").textContent="Este navegador não deixou salvar."}resumo()}
+const escrito=e=>e&&(e.h||e.r.some(t=>t.trim()));
+function pagina(){const e=entrada(),P1="Como foi o meu dia?";if(e.q[0]!=P1){e.q.unshift(P1);e.r.unshift("")}const d=new Date(dia+"T12:00");$("data").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("perg").innerHTML="";e.q.forEach((q,i)=>{const h=document.createElement("h3"),t=document.createElement("textarea");h.textContent=(i+1)+". "+q;t.value=e.r[i];t.setAttribute("autocapitalize","sentences");t.setAttribute("aria-label",q);t.oninput=()=>{e.r[i]=t.value;salvar(e)};$("perg").append(h,t)});
+$("humor").innerHTML="";M.forEach(([m,n])=>{const b=document.createElement("button");b.textContent=m;b.className=e.h&&cara(e)==m?"sel":"";b.setAttribute("aria-label","Humor "+m);b.onclick=()=>{e.h=n;e.m=m;salvar(e);pagina()};$("humor").append(b)});$("hoje").hidden=dia==hj}
+const T={trabalho:/trabalh|reuni|proposta|cliente|emprego|entrevista/,estudo:/estud|curso|aula|prova|aprend|program|código/,energia:/energia|treino|manhã|caminh|exerc/,descanso:/descans|dorm|sono|cans|pausa/,família:/famíli|mãe|pai\b|irm/,amizades:/amig/,criatividade:/vídeo|vlog|site|desenh|criei|criar|ideia/,leitura:/livro|li\b|leitura/};
+function resumo(){const a=mes.getFullYear(),m=mes.getMonth(),n=new Date(a,m+1,0).getDate(),nome=mes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});$("mesnome").textContent="Resumo de "+nome;
+const dias=Array.from({length:n},(_,i)=>iso(new Date(a,m,i+1))),E=dias.map(k=>D[k]).filter(escrito),com=E.filter(e=>e.h),media=l=>l.reduce((s,e)=>s+e.h,0)/l.length;
+$("grade").innerHTML=dias.map((k,i)=>`<button data-k="${k}" ${k>hj?"disabled":""} title="Abrir dia ${i+1}">${D[k]&&D[k].h?cara(D[k]):"·"}<small>${i+1}</small></button>`).join("");
+let seq=0,d=new Date(AG);if(!escrito(D[hj]))d.setDate(d.getDate()-1);while(escrito(D[iso(d)])){seq++;d.setDate(d.getDate()-1)}
+$("nums").innerHTML=`<div><b>${E.length}</b>Dias escritos</div><div><b>🔥 ${seq}</b>Sequência atual</div><div><b>${com.length?media(com).toFixed(1).replace(".",","):"—"}</b>Humor médio</div>`;
+const t=Object.entries(T).map(([k,r])=>[k,E.filter(e=>r.test(e.r.join(" ").toLowerCase()))]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length).slice(0,5);
+$("temas").innerHTML=t.map(([k,l])=>`<span style="font-size:${14+Math.min(l.length,8)*2}px">${k[0].toUpperCase()+k.slice(1)}</span>`).join("")||'<span class="peq">Escreva para os temas aparecerem</span>';
+const medias=t.map(([k,l])=>[k,l.filter(e=>e.h)]).filter(x=>x[1].length>1).map(([k,l])=>[k,media(l)]).sort((a,b)=>b[1]-a[1]);
+let txt=com.length<3?"Com pelo menos 3 dias de humor marcados, sua reflexão aparece aqui.":`Você registrou ${com.filter(e=>e.h>3).length} dias bons e ${com.filter(e=>e.h<3).length} dias difíceis. `;
+if(com.length>2&&medias.length>1)txt+=`Os dias em que você falou de ${medias[0][0]} foram mais leves; os que citaram ${medias.at(-1)[0]}, mais pesados. O que isso te diz?`;
+$("ref").textContent=(new Date(a,m,n,23,59)>AG?"Prévia do mês: ":"")+txt}
+$("grade").onclick=e=>{const b=e.target.closest("[data-k]");if(b){dia=b.dataset.k;pagina();$("data").scrollIntoView({behavior:"smooth"})}};
+$("hoje").onclick=()=>{dia=hj;pagina()};$("ant").onclick=()=>{mes.setMonth(mes.getMonth()-1);resumo()};$("prox").onclick=()=>{mes.setMonth(mes.getMonth()+1);resumo()};
+$("baixar").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="meu-diario.json";a.click()};
+pagina();resumo();
+</script></body></html>
